@@ -1444,11 +1444,6 @@ void TouchUi::setupEnvironment(void)
 		setenv("HOME", storage, 1);
 		if (chdir(storage) != 0) { perror("chdir"); }
 	}
-	// Keep the GUI settings next to fceux.cfg
-	if (const char *config = getenv("FCEUX_CONFIG_DIR"))
-	{
-		qputenv("XDG_CONFIG_HOME", QByteArray(config) + "/settings");
-	}
 #endif
 }
 //----------------------------------------------------------------------------

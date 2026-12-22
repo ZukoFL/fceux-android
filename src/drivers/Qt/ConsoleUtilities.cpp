@@ -278,7 +278,7 @@ static int _fceuExecutablePath( std::string &outputPath )
 	if ( configDir != nullptr )
 	{
 		outputPath.assign( configDir );
-		outputPath.append( "/settings" );
+		outputPath.append( "/palettes" );
 		return 0;
 	}
 #elif __linux__ || __unix__

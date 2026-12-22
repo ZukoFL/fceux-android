@@ -39,7 +39,7 @@ adb shell appops set $app MANAGE_EXTERNAL_STORAGE allow
 adb shell am start -n $app/.StartActivity
 shot 02-no-game 15
 alive "after the start"
-adb shell ls -R /sdcard/FCEUX | head -40
+adb shell ls /sdcard/FCEUX /sdcard/FCEUX/palettes /sdcard/FCEUX/luaScripts | head -60
 adb shell am force-stop $app; sleep 2
 
 adb shell am start -n $app/.FceuxActivity -e applicationArguments /sdcard/Download/padtest.nes
@@ -55,8 +55,23 @@ wait
 # Open the Debug menu, then the hex editor through its shortcut free path: the menu itself
 adb shell input tap $((w * 62 / 100)) $((h * 6 / 100))
 shot 05-menu 2
+# Hex editor: select a cell, open the keyboard, type A5 (positions for 1080 x 2400)
+adb shell input tap 708 290
+shot 06-hex-editor 4
+adb shell input tap 155 672; sleep 1
+adb shell input tap 857 168; sleep 2
+adb shell input tap 52 1579; sleep 1
+adb shell input tap 483 1436
+shot 06b-hex-typed 2
+adb shell input swipe 400 600 400 600 1500
+shot 06c-long-press 1
+adb shell input keyevent BACK; sleep 1
+adb shell input tap 1033 168; sleep 2
+adb shell input tap 174 1051
+shot 06d-open-rom 4
+alive "after using the windows"
 adb shell input keyevent BACK
-shot 06-menu-closed 1
+shot 06e-closed 2
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 shot 07-landscape 4
