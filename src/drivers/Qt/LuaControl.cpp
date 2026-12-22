@@ -315,6 +315,8 @@ void LuaControlDialog_t::openLuaScriptFile(void)
 	{
 #ifdef WIN32
 		last.assign(FCEUI_GetBaseDirectory());
+#elif defined(__ANDROID__)
+		last.assign(std::string(FCEUI_GetBaseDirectory()) + "/luaScripts/");
 #else
 		last.assign("/usr/share/fceux/luaScripts");
 #endif

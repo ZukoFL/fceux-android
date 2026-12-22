@@ -21,6 +21,8 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QDialog>
+#include <QDir>
+#include <QFile>
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QLocale>
@@ -1377,6 +1379,34 @@ void *logThread(void *arg)
 	return nullptr;
 }
 
+// The palettes and Lua scripts that a PC installation has next to the program
+void unpackData(void)
+{
+	const QString config = QString::fromLocal8Bit(qgetenv("FCEUX_CONFIG_DIR"));
+
+	if (config.isEmpty()) { return; }
+
+	for (const char *name : { "palettes", "luaScripts" })
+	{
+		const QDir from(QStringLiteral("assets:/%1").arg(QLatin1String(name)));
+		const QDir to(config + QLatin1Char('/') + QLatin1String(name));
+
+		if (to.exists()) { continue; } // also when the user has changed or emptied it
+
+		QDir().mkpath(to.path());
+
+		for (const QString &file : from.entryList(QDir::Files))
+		{
+			const QString dest = to.filePath(file);
+
+			if (QFile::copy(from.filePath(file), dest))
+			{
+				QFile::setPermissions(dest, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadUser | QFile::WriteUser);
+			}
+		}
+	}
+}
+
 void redirectOutput(void)
 {
 	int fds[2];
@@ -1444,6 +1474,9 @@ void TouchUi::preInit(void)
 //----------------------------------------------------------------------------
 void TouchUi::init(QApplication *app)
 {
+#ifdef __ANDROID__
+	unpackData();
+#endif
 	new TouchManager(app);
 }
 //----------------------------------------------------------------------------

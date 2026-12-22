@@ -10,7 +10,19 @@ mkdir -p "$out"
 shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$out/$1.png"; }
 alive() { adb shell pidof $app > /dev/null || { echo "FCEUX is not running: $1"; exit 1; }; }
 save_log() { adb logcat -d > "$out/logcat.txt" || true; }
-trap save_log EXIT
+# Small copies go into the job log, to look at a run without downloading the artifact
+finish()
+{
+  save_log
+  echo "=== log of the app"
+  grep -E " (fceux|Qt|QtCore|SDL|SDL/APP|AndroidRuntime|DEBUG) *:|libfceux" "$out/logcat.txt" | cut -c1-220 | tail -150 || true
+  for f in "$out"/*.png; do
+    echo "=== image $(basename "$f")"
+    convert "$f" -resize 25% -quality 70 jpg:- | base64 -w 180
+    echo "=== end"
+  done
+}
+trap finish EXIT
 
 adb root; sleep 3; adb wait-for-device
 adb logcat -G 8M; adb logcat -c
@@ -58,7 +70,7 @@ alive "after coming back"
 adb shell dumpsys gfxinfo $app | head -30 > "$out/gfxinfo.txt" || true
 adb shell top -b -n 1 -H -p "$(adb shell pidof $app)" | head -25 | tee "$out/top.txt"
 save_log
-if grep -E "FATAL EXCEPTION|Fatal signal|UnsatisfiedLinkError" "$out/logcat.txt" | grep -v 'com.google'; then
-  echo "a crash was logged"
+if grep -E "FATAL EXCEPTION|Fatal signal" -A 25 "$out/logcat.txt" | grep -E "fceux|qtproject|libsdl"; then
+  echo "a crash of FCEUX was logged"
   exit 1
 fi

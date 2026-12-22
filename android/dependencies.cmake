@@ -48,6 +48,8 @@ function(fceux_android_package target)
 	file(COPY ${CMAKE_SOURCE_DIR}/android/package/ DESTINATION ${package_dir})
 	file(COPY ${FCEUX_SDL2_SOURCE_DIR}/android-project/app/src/main/java/org/libsdl
 		DESTINATION ${package_dir}/src/org)
+	file(COPY ${CMAKE_SOURCE_DIR}/output/palettes ${CMAKE_SOURCE_DIR}/output/luaScripts
+		DESTINATION ${package_dir}/assets)
 
 	set_target_properties(${target} PROPERTIES
 		QT_ANDROID_PACKAGE_SOURCE_DIR ${package_dir}

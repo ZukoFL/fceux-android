@@ -270,6 +270,17 @@ static int _fceuExecutablePath( std::string &outputPath )
 	outputPath.assign( finalPath );
 
 	return 0;
+#elif defined(__ANDROID__)
+	// The program is a library inside of a package. What usually is next to the
+	// executable has been unpacked next to this folder (see TouchUi::init).
+	const char *configDir = getenv("FCEUX_CONFIG_DIR");
+
+	if ( configDir != nullptr )
+	{
+		outputPath.assign( configDir );
+		outputPath.append( "/settings" );
+		return 0;
+	}
 #elif __linux__ || __unix__
 	char exePath[ 2048 ];
 	ssize_t count = ::readlink( "/proc/self/exe", exePath, sizeof(exePath)-1 );
