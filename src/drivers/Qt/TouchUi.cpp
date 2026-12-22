@@ -265,7 +265,7 @@ class TouchKeyboard : public TouchSurface
 				rows.push_back(letters("QWERTYUIOP"));
 			}
 			std::vector<Key> row = letters("ASDFGHJKL");
-			row.push_back(k("\xE2\x8C\xAB", Qt::Key_Backspace)); // erase to the left
+			row.push_back(k("Bksp", Qt::Key_Backspace));
 			rows.push_back(row);
 			row = letters("ZXCVBNM");
 			row.push_back(t(",", "<", Qt::Key_Comma, Qt::Key_Less));
@@ -1111,6 +1111,28 @@ class TouchManager : public QObject
 						QTimer::singleShot(0, dlg, [this, dlg]() { if (dlg->isVisible()) { fit(dlg); } });
 					}
 				break;
+				case QEvent::MouseButtonPress:
+				case QEvent::MouseButtonRelease:
+				case QEvent::MouseMove:
+				case QEvent::TouchBegin:
+					if (QMenu *m = qobject_cast<QMenu*>(obj))
+					{
+						QPointF lp, gp;
+						if (event->type() == QEvent::TouchBegin)
+						{
+							lp = static_cast<QTouchEvent*>(event)->points().first().position();
+							gp = static_cast<QTouchEvent*>(event)->points().first().globalPosition();
+						}
+						else
+						{
+							lp = static_cast<QMouseEvent*>(event)->position();
+							gp = static_cast<QMouseEvent*>(event)->globalPosition();
+						}
+						QAction *a = m->actionAt(lp.toPoint());
+						printf("MENUDBG type %d local %.1f,%.1f global %.1f,%.1f menu %d,%d %dx%d action %s\n", (int)event->type(),
+							lp.x(), lp.y(), gp.x(), gp.y(), m->x(), m->y(), m->width(), m->height(), a ? qPrintable(a->text()) : "-");
+					}
+				break;
 				case QEvent::WindowTitleChange:
 					if (QWidget *w = qobject_cast<QWidget*>(obj))
 					{
@@ -1183,7 +1205,9 @@ class TouchManager : public QObject
 			// Android gives a new window neither the focus nor the Back key by itself
 			QTimer::singleShot(0, dlg, [dlg]()
 			{
-				if (dlg->isVisible()) { dlg->raise(); dlg->activateWindow(); }
+				if (!dlg->isVisible()) { return; }
+				dlg->raise();
+				dlg->activateWindow();
 			});
 
 			if (qobject_cast<QMessageBox*>(dlg) || qobject_cast<QInputDialog*>(dlg) || qobject_cast<QProgressDialog*>(dlg))
@@ -1196,6 +1220,8 @@ class TouchManager : public QObject
 				if (!decorate(dlg)) { return; }
 			}
 			fit(dlg);
+			// The first native window comes with the size of the screen
+			QTimer::singleShot(50, dlg, [this, dlg]() { if (dlg->isVisible()) { fit(dlg); } });
 		}
 
 		bool decorate(QDialog *dlg)

@@ -40,6 +40,8 @@ adb shell appops set $app MANAGE_EXTERNAL_STORAGE allow
 adb shell am start -n $app/.StartActivity
 shot 02-no-game 15
 alive "after the start"
+adb shell input tap 174 1051
+shot 02b-open-first 4
 adb shell ls /sdcard/FCEUX /sdcard/FCEUX/palettes /sdcard/FCEUX/luaScripts | head -60
 adb shell am force-stop $app; sleep 2
 
