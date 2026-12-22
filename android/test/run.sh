@@ -53,22 +53,27 @@ echo "screen $w x $h"
 adb shell input swipe $((w * 42 / 100)) $((h * 79 / 100)) $((w * 42 / 100)) $((h * 79 / 100)) 5000 &
 shot 04-dpad-held 2
 wait
-# Open the Debug menu, then the hex editor through its shortcut free path: the menu itself
-adb shell input tap $((w * 62 / 100)) $((h * 6 / 100))
+# The status bar is not always as high: the menu bar is the first light row below it
+top=$(convert "$out/03-game.png" -crop 1x400+640+0 +repage -colorspace Gray -depth 8 txt:- |
+  awk -F'[,: ()]+' 'NR > 1 && $3 + 0 > 200 { print $2; exit }')
+echo "menu bar at ${top:=130}"
+tap() { adb shell input tap "$1" $(($2 - 130 + top)); }
+# Open the Debug menu
+tap 619 160
 shot 05-menu 2
 # Hex editor: select a cell, open the keyboard, type A5 (positions for 1080 x 2400)
-adb shell input tap 708 290
+tap 708 290
 shot 06-hex-editor 4
-adb shell input tap 155 672; sleep 1
-adb shell input tap 857 168; sleep 2
-adb shell input tap 52 1579; sleep 1
-adb shell input tap 483 1436
+tap 155 672; sleep 1
+tap 857 168; sleep 2
+tap 52 1579; sleep 1
+tap 483 1436
 shot 06b-hex-typed 2
 adb shell input swipe 400 600 400 600 1500
 shot 06c-long-press 1
 adb shell input keyevent BACK; sleep 1
-adb shell input tap 1033 168; sleep 2
-adb shell input tap 174 1051
+tap 1033 168; sleep 2
+tap 174 1051
 shot 06d-open-rom 4
 alive "after using the windows"
 adb shell input keyevent BACK

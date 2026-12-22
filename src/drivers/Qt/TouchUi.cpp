@@ -1180,6 +1180,12 @@ class TouchManager : public QObject
 			{
 				return;
 			}
+			// Android gives a new window neither the focus nor the Back key by itself
+			QTimer::singleShot(0, dlg, [dlg]()
+			{
+				if (dlg->isVisible()) { dlg->raise(); dlg->activateWindow(); }
+			});
+
 			if (qobject_cast<QMessageBox*>(dlg) || qobject_cast<QInputDialog*>(dlg) || qobject_cast<QProgressDialog*>(dlg))
 			{	// Small, and they manage their own layout
 				dlg->setMaximumWidth(dlg->screen()->availableGeometry().width() - 8);
