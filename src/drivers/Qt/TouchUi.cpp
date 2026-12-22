@@ -48,6 +48,7 @@
 #include "Qt/TouchUi.h"
 #include "Qt/ConsoleWindow.h"
 #include "Qt/config.h"
+#include "Qt/nes_shm.h"
 #include "Qt/fceuWrapper.h"
 #include "../../fceu.h"
 #include "../../cart.h"
