@@ -14,8 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  QT_VERSION: 6.8.3
-  NDK_VERSION: 26.1.10909125
+  # 6.8 misplaces touches in every window that is not in the corner of the screen
+  QT_VERSION: 6.10.1
+  NDK_VERSION: 27.2.12479018
   BUILD_TOOLS: 34.0.0
 
 jobs:
@@ -48,7 +49,7 @@ jobs:
       - name: Install Android SDK parts
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
-            "platform-tools" "platforms;android-34" "platforms;android-35" \
+            "platform-tools" "platforms;android-34" "platforms;android-35" "platforms;android-36" \
             "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION" > /dev/null
           sudo apt-get install --assume-yes ninja-build ccache > /dev/null
 

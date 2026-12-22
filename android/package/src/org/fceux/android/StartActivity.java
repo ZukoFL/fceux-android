@@ -14,6 +14,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.Locale;
+
 /**
  * Asks for access to files before the emulator starts, because the location of
  * its folder depends on the answer.
@@ -29,6 +31,7 @@ public class StartActivity extends Activity {
             startEmulator();
             return;
         }
+        final boolean uk = Locale.getDefault().getLanguage().equals("uk");
         final int pad = Math.round(24 * getResources().getDisplayMetrics().density);
 
         LinearLayout box = new LinearLayout(this);
@@ -37,12 +40,12 @@ public class StartActivity extends Activity {
         box.setPadding(pad, pad, pad, pad);
 
         TextView text = new TextView(this);
-        text.setText(R.string.storage_explanation);
+        text.setText(uk ? R.string.storage_explanation_uk : R.string.storage_explanation);
         text.setTextSize(17);
         box.addView(text);
 
         Button allow = new Button(this);
-        allow.setText(R.string.storage_allow);
+        allow.setText(uk ? R.string.storage_allow_uk : R.string.storage_allow);
         allow.setOnClickListener(v -> askForAccess());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -50,7 +53,7 @@ public class StartActivity extends Activity {
         box.addView(allow, params);
 
         Button skip = new Button(this);
-        skip.setText(R.string.storage_skip);
+        skip.setText(uk ? R.string.storage_skip_uk : R.string.storage_skip);
         skip.setOnClickListener(v -> startEmulator());
         box.addView(skip, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));

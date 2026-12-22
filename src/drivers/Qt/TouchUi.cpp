@@ -1111,28 +1111,6 @@ class TouchManager : public QObject
 						QTimer::singleShot(0, dlg, [this, dlg]() { if (dlg->isVisible()) { fit(dlg); } });
 					}
 				break;
-				case QEvent::MouseButtonPress:
-				case QEvent::MouseButtonRelease:
-				case QEvent::MouseMove:
-				case QEvent::TouchBegin:
-					if (QMenu *m = qobject_cast<QMenu*>(obj))
-					{
-						QPointF lp, gp;
-						if (event->type() == QEvent::TouchBegin)
-						{
-							lp = static_cast<QTouchEvent*>(event)->points().first().position();
-							gp = static_cast<QTouchEvent*>(event)->points().first().globalPosition();
-						}
-						else
-						{
-							lp = static_cast<QMouseEvent*>(event)->position();
-							gp = static_cast<QMouseEvent*>(event)->globalPosition();
-						}
-						QAction *a = m->actionAt(lp.toPoint());
-						printf("MENUDBG type %d local %.1f,%.1f global %.1f,%.1f menu %d,%d %dx%d action %s\n", (int)event->type(),
-							lp.x(), lp.y(), gp.x(), gp.y(), m->x(), m->y(), m->width(), m->height(), a ? qPrintable(a->text()) : "-");
-					}
-				break;
 				case QEvent::WindowTitleChange:
 					if (QWidget *w = qobject_cast<QWidget*>(obj))
 					{

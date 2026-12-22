@@ -3,4 +3,8 @@
     <string name="storage_explanation">FCEUX opens ROMs and keeps saves as ordinary files, like on a PC. It needs access to files on this phone for that.\n\nYour saves, states and settings will be in the FCEUX folder, where they stay even if the app is removed.</string>
     <string name="storage_allow">Allow access to files</string>
     <string name="storage_skip">Continue without access</string>
+    <!-- Here and not in values-uk: Qt's build.gradle drops all languages but English -->
+    <string name="storage_explanation_uk">FCEUX відкриває ROM-и та зберігає прогрес у звичайних файлах, як на ПК. Для цього потрібен доступ до файлів на телефоні.\n\nЗбереження та налаштування будуть у папці FCEUX. Вони залишаться, навіть якщо видалити програму.</string>
+    <string name="storage_allow_uk">Надати доступ до файлів</string>
+    <string name="storage_skip_uk">Продовжити без доступу</string>
 </resources>
