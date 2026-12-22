@@ -25,6 +25,7 @@ finish()
 trap finish EXIT
 
 adb root; sleep 3; adb wait-for-device
+adb shell settings put global hide_error_dialogs 1   # the launcher of the emulator likes to hang
 adb logcat -G 8M; adb logcat -c
 adb install "$apk"
 
