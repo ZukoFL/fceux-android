@@ -120,7 +120,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          which convert || sudo apt-get install --assume-yes imagemagick > /dev/null
+          sudo apt-get update > /dev/null; sudo apt-get install --assume-yes imagemagick > /dev/null
 
       - name: Run on an emulated phone
         uses: reactivecircus/android-emulator-runner@v2
