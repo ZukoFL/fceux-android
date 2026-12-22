@@ -60,7 +60,9 @@ jobs:
 
       - name: Configure
         run: |
-          host_qt=$(find "$(dirname "$QT_ROOT_DIR")" -maxdepth 1 -name 'gcc_64' | head -1)
+          host_qt="$(dirname "$QT_ROOT_DIR")/gcc_64"
+          # The installer does not always keep the executable bits
+          chmod -R u+x "$QT_ROOT_DIR/bin" "$QT_ROOT_DIR/libexec" "$host_qt/bin" "$host_qt/libexec" || true
           "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DQT_HOST_PATH="$host_qt" \

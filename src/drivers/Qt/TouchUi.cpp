@@ -550,8 +550,27 @@ class TouchConsoleArea : public TouchSurface
 
 		void resizeEvent(QResizeEvent *) override { arrange(); }
 
+		// Width / height the video wants to have
+		static qreal videoAspect(void)
+		{
+			int select = 0;
+			bool force = false;
+			g_config->getOption("SDL.ForceAspect", &force);
+			g_config->getOption("SDL.AspectSelect", &select);
+
+			switch (force ? select : 3)
+			{
+				case 1:  return 8.0 / 7.0;
+				case 2:  return 11.0 / 8.0;
+				case 3:  return 4.0 / 3.0;
+				case 4:  return 16.0 / 9.0;
+				default: return 256.0 / 240.0;
+			}
+		}
+
 		void arrange(void)
 		{
+			const qreal aspect = videoAspect();
 			const qreal W = width(), H = height();
 			const bool keys = !keyboard->isHidden();
 
@@ -566,7 +585,7 @@ class TouchConsoleArea : public TouchSurface
 			{
 				qreal kh = keys ? qMin(H * 0.5, 230.0) : 0;
 				qreal vh = H - kh;
-				qreal side = qBound(0.0, (W - vh * 256.0 / 224.0) / 2, W * 0.32);
+				qreal side = qBound(0.0, (W - vh * aspect) / 2, W * 0.32);
 				const qreal minSide = padVisible ? qMin(150.0, W * 0.27) : 46.0;
 
 				if (!padVisible) { side = minSide; } else { side = qMax(side, minSide); }
@@ -593,7 +612,7 @@ class TouchConsoleArea : public TouchSurface
 			{
 				const qreal strip = qMin(46.0, W / TOOL_COUNT);
 				const qreal minPad = (padVisible || keys) ? qMin(210.0, H * 0.42) : 0;
-				qreal vh = padVisible || keys ? qMin(W * 240.0 / 256.0, H - strip - minPad) : H - strip;
+				qreal vh = padVisible || keys ? qMin(W / aspect, H - strip - minPad) : H - strip;
 
 				video = QRectF(0, 0, W, vh);
 				for (int i = 0; i < TOOL_COUNT; i++)
@@ -751,7 +770,7 @@ class TouchConsoleArea : public TouchSurface
 				case TOOL_MENU:       win->toggleMenuVis(); break;
 				case TOOL_OPEN:       win->openROMFile(); break;
 				case TOOL_PAUSE:      QMetaObject::invokeMethod(win, "consolePause"); break;
-				case TOOL_TURBO:      QMetaObject::invokeMethod(win, "toggleTurboMode"); break;
+				case TOOL_TURBO:      FCEUD_TurboToggle(); shownTurbo = turbo; break;
 				case TOOL_SAVE:       QMetaObject::invokeMethod(win, "quickSave"); break;
 				case TOOL_LOAD:       QMetaObject::invokeMethod(win, "quickLoad"); break;
 				case TOOL_KEYBOARD:
@@ -1080,6 +1099,16 @@ class TouchManager : public QObject
 						}
 					}
 				break;
+				case QEvent::Close:
+					// Dialogs save their size in closeEvent. That has to be the size of
+					// the contents, or they would grow every time they are opened.
+					if (wanted.contains(obj))
+					{
+						QDialog *dlg = static_cast<QDialog*>(obj);
+						dlg->resize(wanted.value(dlg));
+						QTimer::singleShot(0, dlg, [this, dlg]() { if (dlg->isVisible()) { fit(dlg); } });
+					}
+				break;
 				case QEvent::WindowTitleChange:
 					if (QWidget *w = qobject_cast<QWidget*>(obj))
 					{
@@ -1172,6 +1201,10 @@ class TouchManager : public QObject
 			if (dlg->testAttribute(Qt::WA_Resized))
 			{	// Asked for by the dialog itself, or restored from the last time
 				size = size.expandedTo(dlg->size());
+				if (size.height() > dlg->screen()->availableGeometry().height())
+				{
+					size.setHeight(qMax(inner->totalMinimumSize().height(), dlg->screen()->availableGeometry().height() * 3 / 4));
+				}
 			}
 
 			dlg->setMinimumSize(0, 0);

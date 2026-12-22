@@ -742,7 +742,12 @@ InitConfig()
 	config->addOption("SDL.WinSizeY", 0);
 	config->addOption("doublebuf", "SDL.DoubleBuffering", 1);
 	config->addOption("autoscale", "SDL.AutoScale", 1);
+#ifdef FCEUX_TOUCH_UI
+	// The shape of the window is that of the screen, not one the user has chosen
+	config->addOption("forceAspect", "SDL.ForceAspect", 1);
+#else
 	config->addOption("forceAspect", "SDL.ForceAspect", 0);
+#endif
 	config->addOption("aspectSelect", "SDL.AspectSelect", 3); // Standard (4:3)
 	config->addOption("aspectX", "SDL.AspectX", 1.000);
 	config->addOption("aspectY", "SDL.AspectY", 1.000);

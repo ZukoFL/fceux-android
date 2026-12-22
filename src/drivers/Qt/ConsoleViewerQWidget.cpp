@@ -545,7 +545,12 @@ void ConsoleViewQWidget_t::paintEvent(QPaintEvent *event)
 
 	int rowPitch = nesWidth * sizeof(uint32_t);
 
+#ifdef FCEUX_TOUCH_UI
+	// Always opaque. Saying so saves the blending, which counts on a phone.
+	QImage tmpImage( (const uchar*)localBuf, nesWidth, nesHeight, rowPitch, QImage::Format_RGB32);
+#else
 	QImage tmpImage( (const uchar*)localBuf, nesWidth, nesHeight, rowPitch, QImage::Format_ARGB32);
+#endif
 
 	//SDL_Rect source = {0, 0, nesWidth, nesHeight };
 	QRect dest( sx, sy, rw, rh );
