@@ -1,0 +1,64 @@
+#!/bin/bash
+# Installs the APK on the running emulator, plays the test ROM and takes screenshots.
+set -eu
+apk=$1
+here=$(cd "$(dirname "$0")" && pwd)
+out=test-output
+app=org.fceux.android
+mkdir -p "$out"
+
+shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$out/$1.png"; }
+alive() { adb shell pidof $app > /dev/null || { echo "FCEUX is not running: $1"; exit 1; }; }
+save_log() { adb logcat -d > "$out/logcat.txt" || true; }
+trap save_log EXIT
+
+adb root; sleep 3; adb wait-for-device
+adb logcat -G 8M; adb logcat -c
+adb install "$apk"
+
+# First start: the question about access to files
+adb shell am start -n $app/.StartActivity
+shot 01-first-start 6
+adb shell am force-stop $app
+
+adb push "$here/padtest.nes" /sdcard/Download/padtest.nes
+adb shell appops set $app MANAGE_EXTERNAL_STORAGE allow
+
+adb shell am start -n $app/.StartActivity
+shot 02-no-game 15
+alive "after the start"
+adb shell ls -R /sdcard/FCEUX | head -40
+adb shell am force-stop $app; sleep 2
+
+adb shell am start -n $app/.FceuxActivity -e applicationArguments /sdcard/Download/padtest.nes
+shot 03-game 12
+alive "after loading a ROM"
+
+read -r w h < <(adb shell wm size | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p')
+echo "screen $w x $h"
+# Hold a finger on the right of the D-pad
+adb shell input swipe $((w * 42 / 100)) $((h * 79 / 100)) $((w * 42 / 100)) $((h * 79 / 100)) 5000 &
+shot 04-dpad-held 2
+wait
+# Open the Debug menu, then the hex editor through its shortcut free path: the menu itself
+adb shell input tap $((w * 62 / 100)) $((h * 6 / 100))
+shot 05-menu 2
+adb shell input keyevent BACK
+shot 06-menu-closed 1
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+shot 07-landscape 4
+alive "after rotating"
+
+adb shell input keyevent HOME; sleep 3
+adb shell am start -n $app/.StartActivity
+shot 08-after-background 5
+alive "after coming back"
+
+adb shell dumpsys gfxinfo $app | head -30 > "$out/gfxinfo.txt" || true
+adb shell top -b -n 1 -H -p "$(adb shell pidof $app)" | head -25 | tee "$out/top.txt"
+save_log
+if grep -E "FATAL EXCEPTION|Fatal signal|UnsatisfiedLinkError" "$out/logcat.txt" | grep -v 'com.google'; then
+  echo "a crash was logged"
+  exit 1
+fi

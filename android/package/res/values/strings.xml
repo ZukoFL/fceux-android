@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_explanation">FCEUX opens ROMs and keeps saves as ordinary files, like on a PC. It needs access to files on this phone for that.\n\nYour saves, states and settings will be in the FCEUX folder, where they stay even if the app is removed.</string>
+    <string name="storage_allow">Allow access to files</string>
+    <string name="storage_skip">Continue without access</string>
+</resources>

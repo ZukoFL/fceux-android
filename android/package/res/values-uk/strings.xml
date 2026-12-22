@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_explanation">FCEUX відкриває ROM-и та зберігає прогрес у звичайних файлах, як на ПК. Для цього потрібен доступ до файлів на телефоні.\n\nЗбереження та налаштування будуть у папці FCEUX. Вони залишаться, навіть якщо видалити програму.</string>
+    <string name="storage_allow">Надати доступ до файлів</string>
+    <string name="storage_skip">Продовжити без доступу</string>
+</resources>

@@ -1,0 +1,244 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
+<title>Downloads</title>
+<link href="fceux.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+<div id="masthead">
+	<span class="largerfont">FCEUX<br/></span>The all in one NES/Famicom/Dendy Emulator
+</div>
+<div id="top_nav">
+	<a href="home.html">Home</a>
+	<a href="download.html">Download</a>
+	<a href="documentation.html">Documentation</a>
+	<a href="version.html">Versions</a>
+	<a href="contact.html">Contact</a>
+	<a href="links.html">Links</a>
+</div>
+<div id="container">
+	<div id="left_col">
+		<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+		<ins class="adsbygoogle"
+	 		style="display:inline-block;width:180px;height:150px"
+	 		data-ad-client="ca-pub-0764229755985190"
+	 		data-ad-slot="7648866201"></ins>
+		<script>
+	     (adsbygoogle = window.adsbygoogle || []).push({});
+		</script>	
+		<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+		<ins class="adsbygoogle"
+	    	 style="display:inline-block;width:180px;height:150px"
+	     	data-ad-client="ca-pub-0764229755985190"
+	     	data-ad-slot="7648866201"></ins>
+		<script>
+	    	 (adsbygoogle = window.adsbygoogle || []).push({});
+		</script>
+	</div>
+	<div id="page_content">
+	<h1>Downloads</h1>
+
+	<p class="dl_intro"><b>Download FCEUX 2.8.1.</b> The Qt GUI is recommended for most users. It runs on Windows, macOS, and Linux,
+	and includes the debugging, Lua scripting, movie recording, and TAS Editor tools, along with features found only in the Qt GUI.
+	<a href="pressrelease-2.8.1.html">Release notes</a></p>
+
+	<div class="dl_cards">
+		<div class="dl_card">
+			<h4>Windows</h4>
+			<a class="dl_button" href="https://github.com/TASEmulators/fceux/releases/download/v2.8.1/fceux-2.8.1-win64-QtSDL.zip">Download for Windows</a>
+			<p>64-bit &middot; Qt GUI &middot; Recommended<br/><a href="#windows_quickstart">Quick start</a></p>
+		</div>
+		<div class="dl_card">
+			<h4>macOS</h4>
+			<a class="dl_button" href="https://github.com/TASEmulators/fceux/releases/download/v2.8.1/fceux-2.8.1-Darwin.dmg">Download for macOS</a>
+			<p>Apple Silicon (arm64) &middot; Qt GUI</p>
+		</div>
+		<div class="dl_card">
+			<h4>Linux</h4>
+			<a class="dl_button" href="#linux">Linux installation</a>
+			<p>Distribution packages or build from source &middot; Qt GUI</p>
+		</div>
+	</div>
+
+	<h3 id="windows_quickstart">Windows Quick Start (Qt GUI)</h3>
+	<ol>
+		<li>Extract the entire zip file to a folder of your choice. Do not run the program from inside the zip file.</li>
+		<li>Open the <b>bin</b> folder and run <b>qfceux.exe</b>. The executable is no longer in the top-level folder; the bin folder
+		contains it together with its bundled application and Qt DLLs. You can create a desktop or Start menu shortcut to qfceux.exe for convenience.</li>
+		<li>If Windows reports a missing MSVCP140.dll or VCRUNTIME140.dll, install the Microsoft Visual C++ Redistributable (x64).</li>
+		<li>If no Qt configuration is found, the first launch asks where to store settings and data such as saves, save states,
+		movies, cheats, and screenshots. Choose a per-user folder (recommended), portable storage (a <b>config</b> folder next to
+		<b>bin</b>), or a custom folder. The choice is remembered; to change it later, run
+		<code>qfceux.exe --choose-config-location</code>.</li>
+	</ol>
+	<p>The original Windows GUI stores its settings in <b>fceux.cfg</b> beside its executable. The Qt GUI uses a separate configuration
+	format and does not import those settings or move existing files. See the
+	<a href="https://github.com/TASEmulators/fceux/blob/master/src/drivers/Qt/readme.md#configuration-and-storage">Qt configuration and storage documentation</a>
+	for details.</p>
+	<p>The top-level folder also contains <b>palettes</b>, <b>luaScripts</b>, <b>tools</b>, and <b>doc</b> folders.
+	Keep the folder structure intact when moving the installation.</p>
+
+	<h3>Why the Qt GUI?</h3>
+	<p>The Qt GUI is where FCEUX development is focused. It includes everything the original Windows GUI offers, and it has
+	gained a large set of features over several releases that are not available in the original Windows GUI.</p>
+	<ul>
+		<li><b>One emulator on every platform</b>: the same interface, tools, and configuration on Windows, macOS, Linux, and BSD.</li>
+		<li><b>Modern, customizable interface</b>: dark mode, Qt styles and stylesheets, dockable tool windows, saved window layouts,
+		and gamepad-operated menus for playing from the couch.</li>
+		<li><b>More ways to play</b>: RetroAchievements, a state recorder for rewinding gameplay, a save state viewer with screenshots,
+		a virtual Family Keyboard, and multiple gamepad binding profiles.</li>
+		<li><b>Video and recording</b>: a choice of video drivers (OpenGL, QPainter, SDL, and Vulkan where supported), aspect ratio
+		correction, screenshots that include scaler effects, and AVI recording through FFmpeg with modern codecs such as H.264 and H.265.</li>
+		<li><b>The complete toolset, and more</b>: the debugger, hex editor, PPU and name table viewers, trace logger, code/data logger,
+		RAM search, cheats, Lua scripting, movie recording, and TAS Editor are all included. Tools found only in the Qt GUI include
+		a sprite viewer, an NES palette editor, a Lua source debugger, JavaScript scripting, a frame timing tool, an AVI RIFF tree viewer,
+		and a performance profiler.</li>
+	</ul>
+
+	<h3>Original Windows GUI</h3>
+	<p>The original Windows interface remains available for users who prefer its established native tools and workflow.
+	It is also the only option for 32-bit Windows. It does not include RetroAchievements or the other Qt-only features listed above.</p>
+	<ul>
+		<li><a href="https://github.com/TASEmulators/fceux/releases/download/v2.8.1/fceux-2.8.1-win64.zip">FCEUX 2.8.1 Windows 64-bit (original Windows GUI)</a></li>
+		<li><a href="https://github.com/TASEmulators/fceux/releases/download/v2.8.1/fceux-2.8.1-win32.zip">FCEUX 2.8.1 Windows 32-bit (original Windows GUI)</a></li>
+	</ul>
+	<p>The fceux.chm help file is available under Help -&gt; Help... in the emulator main menu, and an <a href="help/fceux.html">online version</a> is also maintained.</p>
+
+	<h3 id="linux">Linux</h3>
+	<p>Linux binaries are not published with releases. Install FCEUX from your distribution's package manager,
+	or build it from source using the instructions in the
+	<a href="https://github.com/TASEmulators/fceux/blob/master/README">README</a> at the root of the source tree.
+	The Qt GUI also runs on other UNIX-like systems such as BSD and Solaris.</p>
+
+	<h3>Development Builds</h3>
+	<p>Interim builds of the current in-development version are available for testing:</p>
+	<ul>
+		<li><a href="https://github.com/TASEmulators/fceux/releases/download/interim-build/fceux-win64-QtSDL.zip">Windows 64-bit (Qt GUI)</a></li>
+		<li><a href="https://github.com/TASEmulators/fceux/releases/download/interim-build/fceux-Darwin.dmg">macOS (Qt GUI)</a></li>
+		<li><a href="https://github.com/TASEmulators/fceux/releases/download/interim-build/fceux-ubuntu-x64.deb">Ubuntu Linux (Qt GUI)</a></li>
+		<li><a href="https://github.com/TASEmulators/fceux/releases/download/interim-build/fceux-win64.zip">Windows 64-bit (original Windows GUI)</a></li>
+		<li><a href="https://github.com/TASEmulators/fceux/releases/download/interim-build/fceux-win32.zip">Windows 32-bit (original Windows GUI)</a></li>
+	</ul>
+
+	<p>Experimental network play is available in the Qt GUI. It is not available in the original Windows GUI.</p>
+
+		<h3>Source Code</h3>
+		<ul>
+		<li><a href="https://github.com/TASEmulators/fceux">Git repository</a></li>
+		<li><a href="https://github.com/TASEmulators/fceux/archive/refs/tags/v2.8.1.tar.gz">FCEUX 2.8.1 src (tgz)</a></li>
+		<li><a href="https://github.com/TASEmulators/fceux/archive/refs/tags/v2.8.1.zip">FCEUX 2.8.1 src (zip)</a></li>
+		</ul>
+		<p>FCEUX development is commited to a Git repository hosted at GitHub. The latest version of the source can be found there.</p>
+		<h4>Compiling</h4>
+		<ul>
+			<li>The Qt GUI build uses <a href="https://cmake.org/">CMake</a> 3.16 or newer.</li>
+			<li>The Qt GUI build requires development packages for Qt 5.15 or newer (Qt 6 supported), SDL2, minizip, zlib, and OpenGL.</li>
+			<li>ffmpeg libraries (libavutil, libavformat, libavcodec, libswscale, libswresample) are recommended optional dependencies that provide many encoding features for AVI recording.</li>
+			<li>libx264 is an optional dependency that provides H.264 video encoding for AVI recording.</li>
+			<li>Lua 5.1 is optional. If the system cannot provide it, an internal version of Lua is statically linked.</li>
+			<li>For build examples, see the workflow files in the .github/workflows directory and the scripts in the pipelines directory of the project.</li>
+			<li>The original Windows GUI build uses MS Visual Studio. Everything needed to compile it is included in the repository.</li>
+		</ul>
+		<h3>Old Versions</h3>
+		
+		<p>Versions since 2.2.3 can be found at: <a href="https://github.com/TASEmulators/fceux/releases">Github Releases</a>
+		or <a href="https://sourceforge.net/projects/fceultra/files/Binaries/">SourceForge Files</a>.
+		</p>
+		
+		<table border="1">
+		<tr>
+		<th>Win32 Binary</th><th>SRC</th><th>Deb Binary</th>
+
+		</tr>
+		<tr>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Binaries/2.2.3/fceux-2.2.3-win32.zip/download">FCEUX 2.2.3</a></td>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Source%20Code/2.2.3%20src/fceux-2.2.3.src.tar.gz/download">FCEUX 2.2.3 src</a></td>
+		</tr>
+
+		</tr>
+		<tr>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Binaries/2.2.2/fceux-2.2.2-win32.zip/download">FCEUX 2.2.2</a></td>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Source%20Code/2.2.2%20src/fceux-2.2.2.src.tar.gz/download">FCEUX 2.2.2 src</a></td>
+		</tr>
+
+		</tr>
+		<tr>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Binaries/2.2.1/fceux-2.2.1-win32.zip/download">FCEUX 2.2.1</a></td>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Source%20Code/2.2.1%20src/fceux-2.2.1.src.tar.gz/download">FCEUX 2.2.1 src</a></td>
+		</tr>
+
+		</tr>
+		<tr>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Binaries/2.2.0/fceux-2.2.0-win32.zip/download">FCEUX 2.2.0</a></td>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Source%20Code/2.2.0%20src/fceux-2.2.0.src.tar.gz/download">FCEUX 2.2.0 src</a></td>
+		</tr>
+
+		</tr>
+		<tr>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Binaries/2.1.5/fceux-2.1.5-win32.zip/download">FCEUX 2.1.5</a> <a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.1.5/fceux-2.1.5-win32-Win2000_Win98.zip/download"> Win2000/98</a></td>
+		<td><a href="https://sourceforge.net/projects/fceultra/files/Source%20Code/2.1.5%20src/fceux-2.1.5.src.tar.bz2/download">FCEUX 2.1.5 src</a></td>
+		</tr>
+
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.1.4/fceux-2.1.4a-win32.zip/download">FCEUX 2.1.4a</a> <a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.1.4/fceux-2.1.4a-win32-Win2000_Win98.zip/download"> Win2000/98</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.1.4%20src/fceux-2.1.4a.src.tar.bz2/download">FCEUX 2.1.4a src</a></td>
+		</tr>
+
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.1.3%20binaries/fceux-2.1.3-win32.zip/download">FCEUX2.1.3</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.1.3%20src/fceux-2.1.3.src.tar.bz2/download">FCEUX2.1.3</a></td>
+		</tr>
+
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.1.2%20binaries/fceux-2.1.2-win32.zip/download">FCEUX2.1.2</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.1.2%20src/fceux-2.1.2.src.tar.bz2/download">FCEUX2.1.2</a></td>
+		</tr>
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.1.1%20binaries/fceux-2.1.1.win32.zip/download">FCEUX2.1.1</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.1.1%20src/fceux-2.1.1.src.tar.bz2/download">FCEUX2.1.1</a></td>
+		</tr>
+		<tr>
+		<td></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.1.0a%20src/fceux-2.1.0a.src.tar.bz2/download">FCEUX2.1.1a</a></td>
+		</tr>
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.1.0%20binaries/fceux-2.1.0.win32.zip/download">FCEUX2.1.0</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.1.0%20src/fceux-2.1.0.src.tar.bz2/download">FCEUX2.1.0</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.1.0%20binaries/fceux_2.1_i386.deb/download">FCEUX2.1.0</a></td>
+		</tr>
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.0.3%20win32/fceux-2.0.3.win32.zip/download">FCEUX2.0.3</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.0.3%20src/fceux-2.0.3.src.tar.bz2/download">FCEUX2.0.3</a></td>
+		</tr>
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.0.2%20win32/fceux-2.0.2.win32.zip/download">FCEUX2.0.2</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.0.2%20src/fceux-2.0.2.src.tar.bz2/download">FCEUX2.0.2</a></td>
+		</tr>
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.0.1%20win32/fceux-2.0.1.win32.zip/download">FCEUX2.0.1</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.0.1%20src/fceux-2.0.1.src.tar.bz2/download">FCEUX2.0.1</a></td>
+		</tr>
+		<tr>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Binaries/2.0.0%20win32/fceux-2.0.0.win32.zip/download">FCEUX2.0.0</a></td>
+		<td><a href="http://sourceforge.net/projects/fceultra/files/Source%20Code/2.0.0%20src/fceux-2.0.0.src.tar.bz2/download">FCEUX2.0.0</a></td>
+		</tr>
+		</table>
+		
+	</div>
+</div>
+
+<div id="footer">
+	<a href="home.html">Home</a> | <a href="download.html">Download</a> |
+	<a href="documentation.html">Documentation</a> | <a href="version.html">
+	Version History</a> | <a href="contact.html">Contact</a> | <a href="links.html">Links</a>
+		<br/>We are in no way affiliated or endorsed by Nintendo or Nintendo of America. "Nintendo" is a registered trademark of Nintendo of America Inc. 
+		<br/>©2009 adelikat
+</div>
+
+
+</body>
+
+</html>

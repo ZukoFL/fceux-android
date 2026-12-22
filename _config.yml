@@ -1,0 +1,38 @@
+# jekyll configuration for github pages
+
+# ignore stuff not part of the website, everything except:
+# - documentation/
+# - web/
+# - fceux.png
+# - index.html
+
+exclude:
+  - fceux-server
+  - output
+  - pipelines
+  - src
+  - vc
+  - documentation/qt-guide
+  - .gitignore
+  - COPYING
+  - ChangeLog
+  - INSTALL
+  - NEWS
+  - NewPPUtests.txt
+  - README
+  - _config.yml
+  - appveyor.yml
+  - azure-pipelines.yml
+  - changelog.txt
+  - configure.ac
+  - doxygen
+  - fceux.desktop
+  - readme.md
+  - fceux-server/fceux-net-server.exe
+  - vc/BizHawk.Build.Tool.exe
+  - vc/pscp.exe
+  - vc/upx.exe
+  - vc/zip.exe
+
+# Include all .js and .json files that start with an '_'
+include: [ "_*.js", "_*.json" ]

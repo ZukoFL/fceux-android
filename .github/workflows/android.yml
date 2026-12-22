@@ -1,0 +1,164 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: 6.8.3
+  NDK_VERSION: 26.1.10909125
+  BUILD_TOOLS: 34.0.0
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { abi: arm64-v8a,   qt: android_arm64_v8a }
+          - { abi: armeabi-v7a, qt: android_armv7 }
+          - { abi: x86_64,      qt: android_x86_64 }   # emulator and Chromebooks
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: linux
+          target: android
+          arch: ${{ matrix.qt }}
+          cache: true
+
+      - name: Install Android SDK parts
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "platforms;android-34" "platforms;android-35" \
+            "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION" > /dev/null
+          sudo apt-get install --assume-yes ninja-build ccache > /dev/null
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ matrix.abi }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.abi }}-
+
+      - name: Configure
+        run: |
+          host_qt=$(find "$(dirname "$QT_ROOT_DIR")" -maxdepth 1 -name 'gcc_64' | head -1)
+          "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DQT_HOST_PATH="$host_qt" \
+            -DANDROID_SDK_ROOT="$ANDROID_HOME" \
+            -DANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK_VERSION" \
+            -DQT6=1 -DQT_ANDROID_ABIS=${{ matrix.abi }} \
+            -DFCEUX_ANDROID_VERSION_CODE=${{ github.run_number }} \
+            -DFCEUX_ANDROID_VERSION_NAME=2.8.1-${{ github.run_number }} \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        run: |
+          cmake --build build --parallel --target fceux
+          cmake --build build --target apk
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          # Android only installs an update that has the signature of the installed app.
+          # android/fceux-android.p12 is public, so it proves nothing about the origin;
+          # set the ANDROID_KEYSTORE_BASE64 secret to use a private one.
+          key=android/fceux-android.p12
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            key="$RUNNER_TEMP/key.p12"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$key"
+          fi
+          unsigned=$(find build -name '*-release-unsigned.apk' | head -1)
+          out=fceux-android-${{ matrix.abi }}.apk
+          "$tools/zipalign" -f -p 4 "$unsigned" "$out"
+          "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-pass pass:fceux-android "$out"
+          "$tools/apksigner" verify --verbose "$out"
+          "$tools/aapt2" dump badging "$out" | head -20
+          unzip -l "$out" | grep '\.so' | sort -k1 -n -r
+          ls -l "$out"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: fceux-android-${{ matrix.abi }}
+          path: fceux-android-${{ matrix.abi }}.apk
+          if-no-files-found: error
+
+  test:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: fceux-android-x86_64
+
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on an emulated phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android/test/run.sh fceux-android-x86_64.apk
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: emulator-test
+          path: test-output
+          if-no-files-found: warn
+
+  release:
+    needs: [build, test]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: fceux-android-*
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'NOTES'
+          **Який файл качати?** Майже для всіх телефонів: `fceux-android-arm64-v8a.apk`.
+          Якщо телефон дуже старий і цей файл не встановлюється: `fceux-android-armeabi-v7a.apk`.
+
+          Потрібен Android 9 або новіший.
+          NOTES
+          gh release create "android-${{ github.run_number }}" fceux-android-*.apk \
+            --target "$GITHUB_SHA" --latest \
+            --title "FCEUX для Android, збірка ${{ github.run_number }}" --notes-file notes.md
