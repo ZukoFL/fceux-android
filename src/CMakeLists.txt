@@ -797,6 +797,10 @@ if (FCEU_TEST_SERVER)
 endif()
 
 include(CheckCXXSourceCompiles)
+if (ANDROID)
+	# Qt looks for Vulkan on its own and finds the one of the NDK
+	set(Vulkan_FOUND FALSE)
+endif()
 if (Vulkan_FOUND)
 	message( STATUS "Vulkan SDK found: ${Vulkan_INCLUDE_DIR}")
 	set(CMAKE_REQUIRED_LIBRARIES ${Qt}::Gui Vulkan::Vulkan)
@@ -952,7 +956,7 @@ endif()
 
 target_compile_features(${APP_NAME} PRIVATE cxx_std_17)
 
-target_link_libraries( ${APP_NAME}
+target_link_libraries( ${APP_NAME}  PRIVATE
    ${ASAN_LDFLAGS} ${TSAN_LDFLAGS} ${GPROF_LDFLAGS}
    ${${Qt}Widgets_LIBRARIES}
    ${${Qt}Qml_LIBRARIES}
@@ -1039,14 +1043,14 @@ endif()
 
 if (Vulkan_FOUND AND FCEUX_QT_HAS_VULKAN)
 	target_compile_definitions(${APP_NAME} PRIVATE FCEUX_HAS_QT_VULKAN)
-	target_link_libraries(${APP_NAME} Vulkan::Vulkan)
+	target_link_libraries(${APP_NAME} PRIVATE Vulkan::Vulkan)
 endif()
 
 if (FCEUX_QT_RHI_ENABLED)
 	target_compile_definitions(${APP_NAME} PRIVATE FCEUX_HAS_QT_RHI)
-	target_link_libraries(${APP_NAME} Qt6::Gui)
+	target_link_libraries(${APP_NAME} PRIVATE Qt6::Gui)
 	if (FCEUX_QT_RHI_PRIVATE)
-		target_link_libraries(${APP_NAME} Qt6::GuiPrivate)
+		target_link_libraries(${APP_NAME} PRIVATE Qt6::GuiPrivate)
 	endif()
 	qt_add_shaders(${APP_NAME} "fceux_rhi_shaders"
 		PREFIX "/shaders"
@@ -1059,7 +1063,7 @@ endif()
 
 if (${Qt}Multimedia_FOUND)
 	target_compile_definitions(${APP_NAME} PRIVATE FCEUX_HAS_QT_AUDIO)
-	target_link_libraries(${APP_NAME} ${Qt}::Multimedia)
+	target_link_libraries(${APP_NAME} PRIVATE ${Qt}::Multimedia)
 endif()
 
 if (RETRO_ACHIEVEMENTS)
@@ -1173,7 +1177,7 @@ install( CODE "
 	COMPONENT Runtime
 	)
 
-else(APPLE)
+elseif(NOT ANDROID)
 
 configure_file(${CMAKE_SOURCE_DIR}/fceux.desktop.in ${CMAKE_BINARY_DIR}/fceux.desktop)
 
