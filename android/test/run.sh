@@ -42,6 +42,12 @@ shot 02-no-game 15
 alive "after the start"
 adb shell input tap 174 1051
 shot 02b-open-first 4
+# Holding a folder and moving the finger must not move the folder into another one
+before=$(adb shell ls /sdcard)
+adb shell input draganddrop 380 920 380 970 2500; sleep 1
+adb shell input swipe 380 920 380 970 1500; sleep 1
+shot 02c-after-drag 1
+[ "$before" = "$(adb shell ls /sdcard)" ] || { echo "a folder was moved by dragging"; exit 1; }
 adb shell ls /sdcard/FCEUX /sdcard/FCEUX/palettes /sdcard/FCEUX/luaScripts | head -60
 adb shell am force-stop $app; sleep 2
 

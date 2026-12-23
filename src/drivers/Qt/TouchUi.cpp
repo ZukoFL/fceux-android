@@ -23,6 +23,7 @@
 #include <QDialog>
 #include <QDir>
 #include <QFile>
+#include <QFileDialog>
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QLocale>
@@ -1192,6 +1193,17 @@ class TouchManager : public QObject
 			{	// Small, and they manage their own layout
 				dlg->setMaximumWidth(dlg->screen()->availableGeometry().width() - 8);
 				return;
+			}
+			if (qobject_cast<QFileDialog*>(dlg))
+			{	// Qt lets files be dragged from folder to folder here, and really moves them.
+				// With a finger that happens by accident while scrolling.
+				for (QAbstractItemView *view : dlg->findChildren<QAbstractItemView*>())
+				{
+					view->setDragEnabled(false);
+					view->setAcceptDrops(false);
+					view->viewport()->setAcceptDrops(false);
+					view->setDragDropMode(QAbstractItemView::NoDragDrop);
+				}
 			}
 			if (!wanted.contains(dlg))
 			{
