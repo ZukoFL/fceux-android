@@ -6,6 +6,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 out=test-output
 app=org.fceux.android
 mkdir -p "$out"
+rm -f "$out/passed"
 
 shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$out/$1.png"; }
 alive() { adb shell pidof $app > /dev/null || { echo "FCEUX is not running: $1"; exit 1; }; }
@@ -103,3 +104,4 @@ if grep -E "FATAL EXCEPTION|Fatal signal" -A 25 "$out/logcat.txt" | grep -E "fce
   echo "a crash of FCEUX was logged"
   exit 1
 fi
+touch "$out/passed"

@@ -138,6 +138,10 @@ jobs:
 
       - name: Run on an emulated phone
         uses: reactivecircus/android-emulator-runner@v2
+        # The emulator sometimes hangs when it is shut down, after all tests have passed.
+        # The next step has the final say.
+        timeout-minutes: 15
+        continue-on-error: true
         with:
           api-level: 33
           target: google_apis
@@ -146,6 +150,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android/test/run.sh fceux-android-x86_64.apk
+
+      - name: Check the result
+        run: test -f test-output/passed
 
       - uses: actions/upload-artifact@v5
         if: always()
